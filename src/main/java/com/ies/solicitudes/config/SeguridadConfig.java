@@ -36,11 +36,10 @@ public class SeguridadConfig {
 			)
 			
 			.formLogin(form -> form
-				.loginPage("/login")              // GET: muestra nuestra página
-				.loginProcessingUrl("/login")     // POST: lo procesa Spring Security
-				.defaultSuccessUrl("/", true)     // "/" redirige al inicio de cada rol
+				.loginPage("/login")            
+				.loginProcessingUrl("/login")     
+				.defaultSuccessUrl("/", true)     
 				.failureHandler((request, response, exception) -> {
-					// Cuenta inactiva -> mensaje propio; credenciales incorrectas -> ?error
 					String motivo = (exception instanceof DisabledException) ? "inactivo" : "error";
 					response.sendRedirect(request.getContextPath() + "/login?" + motivo);
 				})
