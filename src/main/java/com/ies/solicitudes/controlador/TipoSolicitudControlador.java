@@ -18,11 +18,7 @@ import com.ies.solicitudes.modelo.TipoSolicitud;
 
 import jakarta.validation.Valid;
 
-/**
- * CRUD de Tipos de solicitud (solo Administrador).
- * El acceso solo para ADMIN lo controla SeguridadConfig: /admin/** -> hasRole("ADMIN").
- * Listar, nuevo, editar, guardar y eliminar.
- */
+
 @Controller
 @RequestMapping("/admin/tipos")
 public class TipoSolicitudControlador {
@@ -37,7 +33,6 @@ public class TipoSolicitudControlador {
 		return "admin/tipos";
 	}
 
-	// FORMULARIO NUEVO
 	@GetMapping("/nuevo")
 	public String nuevo(Model model) {
 		TipoSolicitud tipo = new TipoSolicitud();
@@ -47,7 +42,6 @@ public class TipoSolicitudControlador {
 		return "admin/tipo-form";
 	}
 
-	// FORMULARIO EDITAR
 	@GetMapping("/editar/{id}")
 	public String editar(@PathVariable int id, Model model, RedirectAttributes flash) {
 		try {
@@ -60,11 +54,9 @@ public class TipoSolicitudControlador {
 		}
 	}
 
-	// GUARDAR (registrar o actualizar)
 	@PostMapping("/guardar")
 	public String guardar(@Valid @ModelAttribute("tipo") TipoSolicitud tipo, BindingResult result,
 			Model model, RedirectAttributes flash) {
-		// Errores de @NotBlank / @Size: se vuelve al formulario mostrando los mensajes
 		if (result.hasErrors()) {
 			model.addAttribute("areas", service.listarAreas());
 			return "admin/tipo-form";
@@ -82,7 +74,7 @@ public class TipoSolicitudControlador {
 		}
 	}
 
-	// ELIMINAR
+
 	@PostMapping("/eliminar/{id}")
 	public String eliminar(@PathVariable int id, RedirectAttributes flash) {
 		try {

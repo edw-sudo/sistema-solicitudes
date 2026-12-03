@@ -21,7 +21,7 @@ public class CifrarClavesIniciales implements CommandLineRunner {
 	public void run(String... args) {
 		for (Usuario usuario : usuarioData.findAll()) {
 			String clave = usuario.getPassword();
-			// Los hash de BCrypt empiezan con "$2": esas ya están cifradas
+			
 			if (clave != null && !clave.startsWith("$2")) {
 				usuario.setPassword(encoder.encode(clave));
 				usuarioData.save(usuario);

@@ -11,7 +11,6 @@ import jakarta.persistence.Table;
 @Table(name = "estado_solicitud")
 public class EstadoSolicitud {
 
-	// Códigos de los estados (iguales a los del script SQL)
 	public static final String REGISTRADA = "REGISTRADA";
 	public static final String DERIVADA = "DERIVADA";
 	public static final String EN_ATENCION = "EN_ATENCION";

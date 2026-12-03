@@ -23,10 +23,7 @@ import com.ies.solicitudes.modelo.Usuario;
 
 import jakarta.validation.Valid;
 
-/**
- * Panel de inicio y gestión de usuarios (solo Administrador).
- * El acceso solo para ADMIN lo controla SeguridadConfig: /admin/** -> hasRole("ADMIN").
- */
+
 @Controller
 @RequestMapping("/admin")
 public class AdminControlador {
@@ -37,9 +34,6 @@ public class AdminControlador {
 	@Autowired
 	private IUsuarioService usuarioService;
 
-	// ================================================================
-	// PANEL DE INICIO CON INDICADORES
-	// ================================================================
 
 	@GetMapping
 	public String panel(Model model) {
@@ -52,18 +46,14 @@ public class AdminControlador {
 		return "admin/panel";
 	}
 
-	// ================================================================
-	// GESTIÓN DE USUARIOS
-	// ================================================================
 
-	// LISTAR
 	@GetMapping("/usuarios")
 	public String listarUsuarios(Model model) {
 		model.addAttribute("usuarios", usuarioService.listar());
 		return "admin/usuarios";
 	}
 
-	// FORMULARIO NUEVO
+
 	@GetMapping("/usuarios/nuevo")
 	public String nuevoUsuario(Model model) {
 		Usuario usuario = new Usuario();
@@ -74,13 +64,13 @@ public class AdminControlador {
 		return "admin/usuario-form";
 	}
 
-	// FORMULARIO EDITAR
+	
 	@GetMapping("/usuarios/editar/{id}")
 	public String editarUsuario(@PathVariable int id, Model model, RedirectAttributes flash) {
 		try {
 			Usuario usuario = usuarioService.buscarPorId(id);
 			if (usuario.getArea() == null) {
-				usuario.setArea(new Area()); // para que el select del formulario funcione
+				usuario.setArea(new Area()); 
 			}
 			model.addAttribute("usuario", usuario);
 			cargarListas(model);
@@ -91,8 +81,7 @@ public class AdminControlador {
 		}
 	}
 
-	// GUARDAR (registrar o actualizar)
-	// La contraseña llega en un campo aparte ("clave") para no mostrar nunca el hash en el formulario.
+
 	@PostMapping("/usuarios/guardar")
 	public String guardarUsuario(@Valid @ModelAttribute("usuario") Usuario usuario, BindingResult result,
 			@RequestParam(defaultValue = "") String clave,
@@ -117,7 +106,6 @@ public class AdminControlador {
 		}
 	}
 
-	// ACTIVAR / DESACTIVAR (no se eliminan usuarios porque tienen solicitudes e historial)
 	@PostMapping("/usuarios/estado/{id}")
 	public String cambiarActivo(@PathVariable int id, @AuthenticationPrincipal UsuarioDetalles actual,
 			RedirectAttributes flash) {

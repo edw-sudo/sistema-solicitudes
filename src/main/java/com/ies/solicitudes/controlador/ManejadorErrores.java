@@ -5,10 +5,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-/**
- * Manejo global de errores: si ocurre algo inesperado (por ejemplo, MySQL apagado),
- * se muestra una página amigable en lugar de la pantalla de error de Spring.
- */
+
 @ControllerAdvice
 public class ManejadorErrores {
 
@@ -20,7 +17,7 @@ public class ManejadorErrores {
 
 	@ExceptionHandler(Exception.class)
 	public String errorGeneral(Exception e, Model model) {
-		e.printStackTrace(); // queda en la consola para revisar el detalle
+		e.printStackTrace(); 
 		model.addAttribute("mensaje", "Ocurrió un error inesperado. Intente nuevamente o contacte al administrador.");
 		return "error";
 	}

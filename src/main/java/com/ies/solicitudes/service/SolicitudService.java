@@ -27,10 +27,7 @@ import com.ies.solicitudes.modelo.Usuario;
 @Service
 public class SolicitudService implements ISolicitudService {
 
-	/**
-	 * Regla de negocio principal: a qué estados puede pasar una solicitud
-	 * desde su estado actual. Cerrada y Anulada no tienen salida.
-	 */
+
 	private static final Map<String, List<String>> TRANSICIONES = Map.of(
 			EstadoSolicitud.REGISTRADA, List.of(EstadoSolicitud.EN_ATENCION, EstadoSolicitud.DERIVADA, EstadoSolicitud.ANULADA),
 			EstadoSolicitud.DERIVADA, List.of(EstadoSolicitud.EN_ATENCION, EstadoSolicitud.DERIVADA, EstadoSolicitud.ANULADA),
@@ -40,7 +37,6 @@ public class SolicitudService implements ISolicitudService {
 			EstadoSolicitud.CERRADA, List.of(),
 			EstadoSolicitud.ANULADA, List.of());
 
-	// Estados que exigen escribir una observación o respuesta
 	private static final List<String> REQUIEREN_OBSERVACION = List.of(
 			EstadoSolicitud.OBSERVADA, EstadoSolicitud.RESUELTA, EstadoSolicitud.CERRADA, EstadoSolicitud.ANULADA);
 
@@ -59,10 +55,6 @@ public class SolicitudService implements ISolicitudService {
 	@Autowired
 	private IHistorialSolicitud historialData;
 
-	// =====================================================================
-	// ESTUDIANTE
-	// =====================================================================
-
 	@Override
 	@Transactional
 	public Solicitud registrar(Solicitud solicitud, Usuario estudiante) {
@@ -76,28 +68,26 @@ public class SolicitudService implements ISolicitudService {
 			throw new ReglaNegocioException("El tipo de solicitud seleccionado no está disponible.");
 		}
 
-		// 2. Completar los datos que no vienen del formulario
 		EstadoSolicitud registrada = estado(EstadoSolicitud.REGISTRADA);
 		solicitud.setId(null);
 		solicitud.setTipo(tipo);
 		solicitud.setEstudiante(estudiante);
 		solicitud.setEstado(registrada);
-		solicitud.setArea(tipo.getArea()); // va al área responsable del tipo
+		solicitud.setArea(tipo.getArea()); 
 		solicitud.setResponsable(null);
 		solicitud.setFechaRegistro(LocalDateTime.now());
 		solicitud.setFechaCierre(null);
 		solicitud.setAsunto(solicitud.getAsunto().trim());
 		solicitud.setDescripcion(solicitud.getDescripcion().trim());
 
-		// 3. Guardar y generar el código único con el id: SOL-2026-0001
-		// Código temporal (máx. 20 caracteres) hasta conocer el id
+		
 		solicitud.setCodigoSeguimiento("TMP-" + UUID.randomUUID().toString().substring(0, 12));
 		data.save(solicitud);
 		solicitud.setCodigoSeguimiento(String.format("SOL-%d-%04d",
 				solicitud.getFechaRegistro().getYear(), solicitud.getId()));
 		data.save(solicitud);
 
-		// 4. Primer evento del historial
+	
 		historialData.save(new HistorialSolicitud(solicitud, estudiante, "REGISTRAR",
 				null, registrada, "Solicitud registrada por el estudiante."));
 
@@ -112,16 +102,11 @@ public class SolicitudService implements ISolicitudService {
 	@Override
 	public Solicitud buscarDelEstudiante(int id, Usuario estudiante) {
 		Solicitud solicitud = data.findById(id).orElse(null);
-		// El estudiante solo puede ver SUS solicitudes
 		if (solicitud == null || !solicitud.getEstudiante().getId().equals(estudiante.getId())) {
 			throw new ReglaNegocioException("La solicitud no existe o no le pertenece.");
 		}
 		return solicitud;
 	}
-
-	// =====================================================================
-	// PERSONAL ADMINISTRATIVO
-	// =====================================================================
 
 	@Override
 	public List<Solicitud> listarBandeja(Usuario personal, String codigoEstado) {
@@ -160,13 +145,11 @@ public class SolicitudService implements ISolicitudService {
 		EstadoSolicitud anterior = solicitud.getEstado();
 		String obs = (observacion == null) ? "" : observacion.trim();
 
-		// Regla 1: la transición debe estar permitida
 		if (codigoNuevoEstado == null || !TRANSICIONES.get(anterior.getCodigo()).contains(codigoNuevoEstado)) {
 			throw new ReglaNegocioException("No se puede pasar de \"" + anterior.getNombre()
 					+ "\" al estado seleccionado.");
 		}
 
-		// Regla 2: algunos estados exigen observación
 		if (REQUIEREN_OBSERVACION.contains(codigoNuevoEstado) && obs.length() < 5) {
 			throw new ReglaNegocioException("Escriba una observación o respuesta (mínimo 5 caracteres).");
 		}
@@ -176,7 +159,6 @@ public class SolicitudService implements ISolicitudService {
 
 		switch (codigoNuevoEstado) {
 			case EstadoSolicitud.DERIVADA -> {
-				// Regla 3: derivar exige un área distinta a la actual
 				if (idAreaDestino == null) {
 					throw new ReglaNegocioException("Seleccione el área a la que se deriva la solicitud.");
 				}
@@ -193,7 +175,7 @@ public class SolicitudService implements ISolicitudService {
 				}
 			}
 			case EstadoSolicitud.EN_ATENCION -> {
-				solicitud.setResponsable(personal); // quien la toma queda como responsable
+				solicitud.setResponsable(personal); 
 				accion = "ATENDER";
 			}
 			case EstadoSolicitud.CERRADA -> {
@@ -202,21 +184,15 @@ public class SolicitudService implements ISolicitudService {
 			}
 			case EstadoSolicitud.ANULADA -> accion = "ANULAR";
 			default -> {
-				// OBSERVADA o RESUELTA: solo cambia el estado
 			}
 		}
 
 		solicitud.setEstado(nuevo);
 		data.save(solicitud);
 
-		// Trazabilidad: se guarda quién, cuándo, estado anterior, nuevo y observación
 		historialData.save(new HistorialSolicitud(solicitud, personal, accion,
 				anterior, nuevo, obs.isEmpty() ? null : obs));
 	}
-
-	// =====================================================================
-	// COMÚN
-	// =====================================================================
 
 	@Override
 	public List<HistorialSolicitud> historial(Solicitud solicitud) {

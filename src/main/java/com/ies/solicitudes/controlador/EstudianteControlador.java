@@ -22,10 +22,7 @@ import com.ies.solicitudes.modelo.Usuario;
 
 import jakarta.validation.Valid;
 
-/**
- * Solo para el rol ESTUDIANTE (lo controla SeguridadConfig).
- * El usuario que inició sesión llega con @AuthenticationPrincipal.
- */
+
 @Controller
 @RequestMapping("/estudiante")
 public class EstudianteControlador {
@@ -36,7 +33,7 @@ public class EstudianteControlador {
 	@Autowired
 	private ITipoSolicitudService tipoService;
 
-	// MIS SOLICITUDES
+	
 	@GetMapping("/solicitudes")
 	public String misSolicitudes(@AuthenticationPrincipal UsuarioDetalles actual, Model model) {
 		Usuario estudiante = actual.getUsuario();
@@ -44,7 +41,7 @@ public class EstudianteControlador {
 		return "estudiante/mis-solicitudes";
 	}
 
-	// FORMULARIO NUEVA SOLICITUD
+
 	@GetMapping("/nueva")
 	public String nueva(Model model) {
 		Solicitud solicitud = new Solicitud();
@@ -54,7 +51,7 @@ public class EstudianteControlador {
 		return "estudiante/nueva-solicitud";
 	}
 
-	// REGISTRAR SOLICITUD
+
 	@PostMapping("/nueva")
 	public String registrar(@Valid @ModelAttribute("solicitud") Solicitud solicitud, BindingResult result,
 			@AuthenticationPrincipal UsuarioDetalles actual, Model model, RedirectAttributes flash) {
@@ -75,7 +72,7 @@ public class EstudianteControlador {
 		}
 	}
 
-	// DETALLE Y SEGUIMIENTO
+
 	@GetMapping("/solicitudes/{id}")
 	public String detalle(@PathVariable int id, @AuthenticationPrincipal UsuarioDetalles actual, Model model, RedirectAttributes flash) {
 		Usuario estudiante = actual.getUsuario();

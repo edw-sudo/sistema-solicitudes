@@ -20,7 +20,7 @@ public class Rol implements Serializable {
 	@Column(name = "id_rol")
 	private Integer id;
 
-	private String nombre; // ESTUDIANTE, PERSONAL o ADMIN
+	private String nombre; 
 
 	private String descripcion;
 

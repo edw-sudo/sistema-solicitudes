@@ -51,12 +51,10 @@ public class Solicitud {
 	@JoinColumn(name = "id_estado")
 	private EstadoSolicitud estado;
 
-	// Área que tiene la solicitud en este momento
 	@ManyToOne
 	@JoinColumn(name = "id_area")
 	private Area area;
 
-	// Personal que la atiende (puede estar vacío)
 	@ManyToOne
 	@JoinColumn(name = "id_responsable")
 	private Usuario responsable;

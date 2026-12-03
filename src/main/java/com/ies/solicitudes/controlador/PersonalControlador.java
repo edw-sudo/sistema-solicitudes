@@ -19,10 +19,7 @@ import com.ies.solicitudes.modelo.Solicitud;
 import com.ies.solicitudes.modelo.Usuario;
 
 
-/**
- * Solo para el rol PERSONAL (lo controla SeguridadConfig).
- * El usuario que inició sesión llega con @AuthenticationPrincipal.
- */
+
 @Controller
 @RequestMapping("/personal")
 public class PersonalControlador {
@@ -33,18 +30,17 @@ public class PersonalControlador {
 	@Autowired
 	private ITipoSolicitudService tipoService;
 
-	// BANDEJA DEL ÁREA (con filtro opcional por estado)
 	@GetMapping("/bandeja")
 	public String bandeja(@RequestParam(required = false) String estado, @AuthenticationPrincipal UsuarioDetalles actual, Model model) {
 		Usuario personal = actual.getUsuario();
-		model.addAttribute("area", personal.getArea()); // área del usuario que inició sesión
+		model.addAttribute("area", personal.getArea());
 		model.addAttribute("solicitudes", solicitudService.listarBandeja(personal, estado));
 		model.addAttribute("estados", solicitudService.listarEstados());
 		model.addAttribute("estadoFiltro", estado);
 		return "personal/bandeja";
 	}
 
-	// GESTIONAR UNA SOLICITUD
+	
 	@GetMapping("/solicitudes/{id}")
 	public String gestionar(@PathVariable int id, @AuthenticationPrincipal UsuarioDetalles actual, Model model, RedirectAttributes flash) {
 		Usuario personal = actual.getUsuario();
@@ -61,7 +57,7 @@ public class PersonalControlador {
 		}
 	}
 
-	// CAMBIAR ESTADO / DERIVAR / CERRAR / ANULAR
+
 	@PostMapping("/solicitudes/{id}/estado")
 	public String cambiarEstado(@PathVariable int id,
 			@RequestParam(required = false) String nuevoEstado,

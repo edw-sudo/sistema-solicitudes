@@ -11,7 +11,6 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
-/** Cada fila es un cambio en la solicitud (trazabilidad). */
 @Entity
 @Table(name = "historial_solicitud")
 public class HistorialSolicitud {

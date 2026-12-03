@@ -11,6 +11,5 @@ import com.ies.solicitudes.modelo.Solicitud;
 @Repository
 public interface IHistorialSolicitud extends JpaRepository<HistorialSolicitud, Integer> {
 
-	// Línea de tiempo de una solicitud, en orden cronológico
 	List<HistorialSolicitud> findBySolicitudOrderByFechaCambioAsc(Solicitud solicitud);
 }
