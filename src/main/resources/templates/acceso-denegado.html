@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Acceso denegado')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container">
+    <div class="card shadow-sm mx-auto" style="max-width: 560px;">
+        <div class="card-body p-4 text-center">
+            <h1 class="h3 fw-bold mb-2">Acceso denegado</h1>
+            <p class="text-muted mb-4">No tiene permiso para ver esta página con su rol actual.</p>
+            <a class="btn btn-institucional" th:href="@{/}">Volver a mi inicio</a>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

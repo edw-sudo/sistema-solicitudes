@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Nueva solicitud')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container" style="max-width: 760px;">
+    <h1 class="h3 mb-3">Registrar nueva solicitud</h1>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="card p-4">
+        <form th:action="@{/estudiante/nueva}" th:object="${solicitud}" method="post" novalidate>
+
+            <div class="mb-3">
+                <label for="tipo" class="form-label">Tipo de solicitud *</label>
+                <select id="tipo" th:field="*{tipo.id}" class="form-select" onchange="mostrarRequisitos()">
+                    <option value="" data-requisitos="" data-area="">-- Seleccione --</option>
+                    <option th:each="t : ${tipos}" th:value="${t.id}" th:text="${t.nombre}"
+                            th:attr="data-requisitos=${t.requisitos},data-area=${t.area.nombre}"></option>
+                </select>
+            </div>
+
+            <!-- Requisitos del tipo elegido (se muestran con JavaScript) -->
+            <div id="cajaRequisitos" class="alert alert-warning d-none" role="note">
+                <strong>Requisitos:</strong> <span id="textoRequisitos"></span><br>
+                <strong>Área responsable:</strong> <span id="textoArea"></span>
+            </div>
+
+            <div class="mb-3">
+                <label for="asunto" class="form-label">Asunto *</label>
+                <input type="text" th:field="*{asunto}" class="form-control" maxlength="150"
+                       th:classappend="${#fields.hasErrors('asunto')} ? 'is-invalid'">
+                <div class="invalid-feedback" th:errors="*{asunto}"></div>
+            </div>
+
+            <div class="mb-3">
+                <label for="descripcion" class="form-label">Descripción *</label>
+                <textarea th:field="*{descripcion}" class="form-control" rows="5" maxlength="1000"
+                          th:classappend="${#fields.hasErrors('descripcion')} ? 'is-invalid'"></textarea>
+                <div class="invalid-feedback" th:errors="*{descripcion}"></div>
+                <div class="form-text"><span id="contador">0</span>/1000 caracteres</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Registrar solicitud</button>
+                <a class="btn btn-outline-secondary" th:href="@{/estudiante/solicitudes}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script>
+    // Muestra los requisitos y el área del tipo seleccionado
+    function mostrarRequisitos() {
+        const opcion = document.getElementById('tipo').selectedOptions[0];
+        const caja = document.getElementById('cajaRequisitos');
+        if (!opcion || !opcion.value) {
+            caja.classList.add('d-none');
+            return;
+        }
+        document.getElementById('textoRequisitos').textContent = opcion.dataset.requisitos || 'Sin requisitos.';
+        document.getElementById('textoArea').textContent = opcion.dataset.area;
+        caja.classList.remove('d-none');
+    }
+
+    // Contador de caracteres de la descripción
+    const descripcion = document.getElementById('descripcion');
+    const contador = document.getElementById('contador');
+    function contar() { contador.textContent = descripcion.value.length; }
+    descripcion.addEventListener('input', contar);
+
+    mostrarRequisitos();
+    contar();
+</script>
+</body>
+</html>

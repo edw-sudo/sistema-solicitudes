@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Error')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container">
+    <div class="card p-4 text-center">
+        <h1 class="h4">Algo salió mal</h1>
+        <p class="text-muted" th:text="${mensaje} ?: 'Ocurrió un error inesperado.'">Mensaje</p>
+        <a class="btn btn-primary align-self-center" th:href="@{/}">Volver al inicio</a>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Compilación de Maven
+target/
+
+# Editores
+.vscode/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

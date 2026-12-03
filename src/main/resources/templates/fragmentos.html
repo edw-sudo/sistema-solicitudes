@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+
+<!-- Cabecera común: <head th:replace="~{fragmentos :: head('Título')}"></head> -->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${titulo} + ' | Solicitudes IES'">Solicitudes IES</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
+          rel="stylesheet"
+          integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB"
+          crossorigin="anonymous">
+    <link th:href="@{/css/estilos.css}" rel="stylesheet">
+</head>
+
+<!-- Barra de navegación según el rol del usuario en sesión -->
+<nav th:fragment="menu" class="navbar navbar-expand-md navbar-dark bg-institucional mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-semibold" th:href="@{/}">Solicitudes IES</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menú">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="menuPrincipal">
+            <!-- Opciones del menú según el rol (sec:authorize = Spring Security) -->
+            <ul class="navbar-nav me-auto">
+                <th:block sec:authorize="hasRole('ESTUDIANTE')">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/estudiante/solicitudes}">Mis solicitudes</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/estudiante/nueva}">Nueva solicitud</a></li>
+                </th:block>
+                <th:block sec:authorize="hasRole('PERSONAL')">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/personal/bandeja}">Bandeja</a></li>
+                </th:block>
+                <th:block sec:authorize="hasRole('ADMIN')">
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin}">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/usuarios}">Usuarios</a></li>
+                    <li class="nav-item"><a class="nav-link" th:href="@{/admin/tipos}">Tipos de solicitud</a></li>
+                </th:block>
+            </ul>
+            <!-- Usuario que inició sesión: #authentication.principal es nuestro UsuarioDetalles -->
+            <th:block sec:authorize="isAuthenticated()">
+                <span class="navbar-text text-white-50 me-3"
+                      th:with="u=${#authentication.principal.usuario}">
+                    <span th:text="${u.nombre}">Usuario</span>
+                    <span th:if="${u.area != null}" th:text="'· ' + ${u.area.nombre}"></span>
+                </span>
+                <!-- Logout por POST: th:action agrega el token CSRF automáticamente -->
+                <form th:action="@{/logout}" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-outline-light btn-sm">Cerrar sesión</button>
+                </form>
+            </th:block>
+        </div>
+    </div>
+</nav>
+
+<!-- Mensajes de éxito y error (flash) -->
+<div th:fragment="mensajes">
+    <div th:if="${exito}" class="alert alert-success" role="status" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert alert-danger" role="alert" th:text="${error}"></div>
+</div>
+
+<!-- Etiqueta de color según el estado -->
+<span th:fragment="estado(e)" class="badge" th:classappend="'estado-' + ${e.codigo}" th:text="${e.nombre}">Estado</span>
+
+<!-- Línea de tiempo del historial (estudiante y personal) -->
+<ul class="timeline mb-0" th:fragment="timeline">
+    <li th:each="h : ${historial}">
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+            <span th:replace="~{fragmentos :: estado(${h.estadoNuevo})}"></span>
+            <small class="text-muted" th:text="${#temporals.format(h.fechaCambio, 'dd/MM/yyyy HH:mm')}"></small>
+        </div>
+        <div class="small mt-1">
+            <span th:text="${h.usuario.nombre}"></span>
+            <span th:if="${h.estadoAnterior != null}" class="text-muted"
+                  th:text="'· de ' + ${h.estadoAnterior.nombre} + ' a ' + ${h.estadoNuevo.nombre}"></span>
+        </div>
+        <div th:if="${h.observacion}" class="mt-1" th:text="${h.observacion}"></div>
+    </li>
+</ul>
+
+<!-- Scripts de Bootstrap -->
+<th:block th:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+</th:block>
+
+</body>
+</html>

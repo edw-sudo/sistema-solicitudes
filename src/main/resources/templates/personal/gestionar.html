@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Gestionar solicitud')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container">
+    <a th:href="@{/personal/bandeja}" class="small">&larr; Volver a la bandeja</a>
+    <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mb-3">
+        <h1 class="h3 mb-0" th:text="${solicitud.codigoSeguimiento}">SOL-2026-0001</h1>
+        <span th:replace="~{fragmentos :: estado(${solicitud.estado})}"></span>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card p-3 mb-3">
+                <h2 class="h6 text-muted text-uppercase">Datos de la solicitud</h2>
+                <dl class="mb-0">
+                    <dt>Estudiante</dt>
+                    <dd th:text="${solicitud.estudiante.nombre} + ' (' + ${solicitud.estudiante.codigoEstudiante} + ')'"></dd>
+                    <dt>Tipo</dt><dd th:text="${solicitud.tipo.nombre}"></dd>
+                    <dt>Asunto</dt><dd th:text="${solicitud.asunto}"></dd>
+                    <dt>Descripción</dt><dd style="white-space: pre-line" th:text="${solicitud.descripcion}"></dd>
+                    <dt>Responsable</dt>
+                    <dd th:text="${solicitud.responsable != null} ? ${solicitud.responsable.nombre} : 'Sin asignar'"></dd>
+                </dl>
+            </div>
+
+            <!-- Formulario de atención -->
+            <div class="card p-3">
+                <h2 class="h6 text-muted text-uppercase">Atender solicitud</h2>
+
+                <p th:if="${#lists.isEmpty(estadosPermitidos)}" class="text-muted mb-0">
+                    Esta solicitud está finalizada; no admite más cambios.
+                </p>
+
+                <form th:unless="${#lists.isEmpty(estadosPermitidos)}"
+                      th:action="@{/personal/solicitudes/{id}/estado(id=${solicitud.id})}" method="post">
+                    <div class="mb-3">
+                        <label for="nuevoEstado" class="form-label">Nuevo estado *</label>
+                        <select id="nuevoEstado" name="nuevoEstado" class="form-select" onchange="mostrarArea()" required>
+                            <option value="">-- Seleccione --</option>
+                            <option th:each="e : ${estadosPermitidos}" th:value="${e.codigo}"
+                                    th:text="${e.codigo == 'DERIVADA'} ? 'Derivar a otra área' : ${e.nombre}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3 d-none" id="cajaArea">
+                        <label for="idArea" class="form-label">Área destino *</label>
+                        <select id="idArea" name="idArea" class="form-select">
+                            <option value="">-- Seleccione --</option>
+                            <option th:each="a : ${areas}" th:value="${a.id}" th:text="${a.nombre}"
+                                    th:disabled="${a.id == solicitud.area.id}"></option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="observacion" class="form-label">Observación / respuesta</label>
+                        <textarea id="observacion" name="observacion" class="form-control" rows="3" maxlength="1000"
+                                  th:text="${observacion}"></textarea>
+                        <div class="form-text">Obligatoria para Observada, Resuelta, Cerrada y Anulada.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Guardar cambio</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            <div class="card p-3 h-100">
+                <h2 class="h6 text-muted text-uppercase mb-3">Historial</h2>
+                <ul th:replace="~{fragmentos :: timeline}"></ul>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+<script>
+    // Muestra la lista de áreas solo cuando se elige "Derivar"
+    function mostrarArea() {
+        const derivar = document.getElementById('nuevoEstado').value === 'DERIVADA';
+        document.getElementById('cajaArea').classList.toggle('d-none', !derivar);
+    }
+</script>
+</body>
+</html>

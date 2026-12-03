@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Panel del administrador')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container">
+    <h1 class="h3 mb-1">Panel del administrador</h1>
+    <p class="text-muted mb-4">Resumen de las solicitudes registradas en el sistema.</p>
+
+    <!-- Indicadores principales -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-4">
+            <div class="card indicador h-100">
+                <div class="card-body">
+                    <div class="indicador-valor" th:text="${total}">0</div>
+                    <div class="text-muted">Solicitudes registradas</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card indicador indicador-acento h-100">
+                <div class="card-body">
+                    <div class="indicador-valor" th:text="${abiertas}">0</div>
+                    <div class="text-muted">En curso (sin cerrar ni anular)</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4">
+            <div class="card indicador h-100">
+                <div class="card-body">
+                    <div class="indicador-valor" th:text="${usuariosActivos}">0</div>
+                    <div class="text-muted">Usuarios activos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <!-- Solicitudes por estado -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase text-muted mb-3">Solicitudes por estado</h2>
+                    <div th:each="e : ${porEstado}" class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span th:replace="~{fragmentos :: estado(${e.key})}"></span>
+                            <span class="fw-semibold" th:text="${e.value}">0</span>
+                        </div>
+                        <div class="progress" role="progressbar" style="height: 8px;"
+                             th:attr="aria-label=${e.key.nombre}, aria-valuenow=${e.value}, aria-valuemin=0, aria-valuemax=${total}">
+                            <div class="progress-bar bg-institucional"
+                                 th:style="'width:' + (${total} > 0 ? ${e.value * 100 / total} : 0) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Solicitudes por área -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h2 class="h6 text-uppercase text-muted mb-3">Solicitudes por área</h2>
+                    <div th:each="a : ${porArea}" class="mb-2">
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span th:text="${a.key.nombre}">Área</span>
+                            <span class="fw-semibold" th:text="${a.value}">0</span>
+                        </div>
+                        <div class="progress" role="progressbar" style="height: 8px;"
+                             th:attr="aria-label=${a.key.nombre}, aria-valuenow=${a.value}, aria-valuemin=0, aria-valuemax=${total}">
+                            <div class="progress-bar bg-institucional"
+                                 th:style="'width:' + (${total} > 0 ? ${a.value * 100 / total} : 0) + '%'"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Últimas solicitudes -->
+    <div class="card">
+        <div class="card-body pb-0">
+            <h2 class="h6 text-uppercase text-muted mb-3">Últimas solicitudes</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Código</th>
+                    <th>Estudiante</th>
+                    <th>Tipo</th>
+                    <th>Área</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(ultimas)}">
+                    <td colspan="6" class="text-center text-muted py-4">Aún no hay solicitudes registradas.</td>
+                </tr>
+                <tr th:each="s : ${ultimas}">
+                    <td class="fw-semibold" th:text="${s.codigoSeguimiento}"></td>
+                    <td th:text="${s.estudiante.nombre}"></td>
+                    <td th:text="${s.tipo.nombre}"></td>
+                    <td th:text="${s.area.nombre}"></td>
+                    <td><span th:replace="~{fragmentos :: estado(${s.estado})}"></span></td>
+                    <td class="text-nowrap" th:text="${#temporals.format(s.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>

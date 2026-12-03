@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragmentos :: head('Seguimiento')}"></head>
+<body>
+<nav th:replace="~{fragmentos :: menu}"></nav>
+<main class="container">
+    <a th:href="@{/estudiante/solicitudes}" class="small">&larr; Volver a mis solicitudes</a>
+    <div class="d-flex align-items-center flex-wrap gap-2 mt-2 mb-3">
+        <h1 class="h3 mb-0" th:text="${solicitud.codigoSeguimiento}">SOL-2026-0001</h1>
+        <span th:replace="~{fragmentos :: estado(${solicitud.estado})}"></span>
+    </div>
+
+    <div th:replace="~{fragmentos :: mensajes}"></div>
+
+    <div class="row g-3">
+        <div class="col-lg-5">
+            <div class="card p-3 h-100">
+                <h2 class="h6 text-muted text-uppercase">Datos de la solicitud</h2>
+                <dl class="mb-0">
+                    <dt>Tipo</dt><dd th:text="${solicitud.tipo.nombre}"></dd>
+                    <dt>Asunto</dt><dd th:text="${solicitud.asunto}"></dd>
+                    <dt>Descripción</dt><dd style="white-space: pre-line" th:text="${solicitud.descripcion}"></dd>
+                    <dt>Área actual</dt><dd th:text="${solicitud.area.nombre}"></dd>
+                    <dt>Responsable</dt>
+                    <dd th:text="${solicitud.responsable != null} ? ${solicitud.responsable.nombre} : 'Pendiente de asignación'"></dd>
+                    <dt>Fecha de registro</dt>
+                    <dd th:text="${#temporals.format(solicitud.fechaRegistro, 'dd/MM/yyyy HH:mm')}"></dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card p-3 h-100">
+                <h2 class="h6 text-muted text-uppercase mb-3">Línea de tiempo</h2>
+                <ul th:replace="~{fragmentos :: timeline}"></ul>
+            </div>
+        </div>
+    </div>
+</main>
+<th:block th:replace="~{fragmentos :: scripts}"></th:block>
+</body>
+</html>
